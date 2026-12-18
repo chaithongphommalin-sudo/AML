@@ -1,0 +1,20 @@
+{
+  "_note": "Official and regulator websites searched for local / regional sanctions, enforcement and court records. Each group becomes one web search per name. Add or remove domains to suit your markets.",
+  "official_sites": {
+    "Thailand": ["amlo.go.th", "sec.or.th", "bot.or.th", "dsi.go.th", "nacc.go.th", "ago.go.th", "coj.go.th"],
+    "Laos": ["amlio.gov.la", "bol.gov.la", "laotiantimes.com", "vientianetimes.org.la", "kpl.gov.la"],
+    "Singapore / Malaysia": ["mas.gov.sg", "police.gov.sg", "judiciary.gov.sg", "bnm.gov.my", "sc.com.my", "sprm.gov.my"],
+    "Philippines / Indonesia / Vietnam / Cambodia / Myanmar": ["amlc.gov.ph", "sec.gov.ph", "ppatk.go.id", "ojk.go.id", "kpk.go.id", "sbv.gov.vn", "cafiu.gov.kh", "cbm.gov.mm"],
+    "EU / UK": ["europol.europa.eu", "eppo.europa.eu", "eur-lex.europa.eu", "fca.org.uk", "sfo.gov.uk", "gov.uk"],
+    "United States": ["justice.gov", "sec.gov", "fincen.gov", "home.treasury.gov", "courtlistener.com", "fbi.gov"],
+    "Middle East": ["uaeiec.gov.ae", "centralbank.ae", "sca.gov.ae", "dfsa.ae", "sama.gov.sa", "cbb.gov.bh", "qcb.gov.qa", "cbo.gov.om"]
+  },
+  "social_sites": ["facebook.com", "linkedin.com", "instagram.com", "x.com", "twitter.com", "tiktok.com", "youtube.com"],
+  "google_news_editions": [
+    {"hl": "en-US", "gl": "US", "ceid": "US:en", "label": "Google News (US, English)"},
+    {"hl": "en-SG", "gl": "SG", "ceid": "SG:en", "label": "Google News (Singapore, English)"},
+    {"hl": "en-GB", "gl": "GB", "ceid": "GB:en", "label": "Google News (UK, English)"},
+    {"hl": "th", "gl": "TH", "ceid": "TH:th", "label": "Google News (Thailand, Thai)"},
+    {"hl": "en-AE", "gl": "AE", "ceid": "AE:en", "label": "Google News (UAE, English)"}
+  ]
+}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% macro mbadge(m) -%}<span class="badge {{ 'm-strong' if m.startswith('Strong') else ('m-similar' if m.startswith('Similar') else 'm-possible') }}">{{ m }}</span>{%- endmacro %}
+{% block body %}
+<div class="toolbar"><a class="btn" href="{{ url_for('export', run_id=run.id) }}">Download Excel</a><button class="btn secondary" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);window.print()">Print / Save as PDF</button></div>
+<div class="card"><h2>Summary</h2><p class="muted">Run at {{ run.run_at }} · Period {{ run.period.from }} to {{ run.period.to }}</p>
+<table><thead><tr><th>Name</th><th>Rating</th><th>Sanction</th><th>Prosecution</th><th>Court</th><th>Allegation</th><th>Adverse media</th><th>Social</th></tr></thead><tbody>
+{% for r in run.results %}<tr><td><a href="#p{{ loop.index }}">{{ r.display }}</a></td><td><span class="badge r-{{ r.rating.split()[0] }}">{{ r.rating }}</span></td>
+<td>{{ r.counts.sanction }}</td><td>{{ r.counts.prosecution }}</td><td>{{ r.counts.court_action }}</td><td>{{ r.counts.allegation }}</td><td>{{ r.counts.adverse_media }}</td><td>{{ r.social|length }}</td></tr>{% endfor %}
+</tbody></table></div>
+
+{% for r in run.results %}
+{% set pi = loop.index %}<div class="card" id="p{{ loop.index }}">
+  <div class="person-head"><h2>{{ r.display }}</h2><span class="badge r-{{ r.rating.split()[0] }}" style="font-size:14px">{{ r.rating }}</span></div>
+  <div class="muted">Names searched: {{ r.searched_names|join(', ') }}</div>
+
+  <div class="cust noprint-upload"><div class="cphoto big" data-p="{{ pi }}">{{ (r.person.given[:1] ~ r.person.family[:1])|upper }}</div>
+   <div><b>Customer photo</b><div class="muted">Add the photo from your KYC file. It then appears beside every headline so you can compare it with the photo in each article. It stays on your laptop.</div>
+   <label class="btn secondary noprint" style="margin-top:8px">Add customer photo<input type="file" accept="image/*" class="upl" data-p="{{ pi }}" hidden></label></div></div>
+  <h3>1. Profile and social media</h3>
+  {% if r.images %}<p class="muted">Possible photos from image search. These are not verified and may show other people with the same name.</p>
+  <div class="photos">{% for im in r.images %}<a href="{{ im.url }}" target="_blank" rel="noopener noreferrer" title="{{ im.title }}"><img src="{{ im.thumbnail }}" alt="" loading="lazy" referrerpolicy="no-referrer"><small>{{ im.source }}</small></a>{% endfor %}</div>{% endif %}
+  {% if r.social %}<table style="margin-top:10px"><thead><tr><th style="width:120px">Platform</th><th>Profile / post</th><th style="width:130px">Match</th></tr></thead><tbody>
+  {% for s in r.social %}<tr><td>{% if s.image %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer"><img class="aimg" src="{{ s.image }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></a>{% endif %}{{ s.platform }}</td><td><a class="hit-title" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title or s.url }}</a><div class="snip">{{ s.snippet }}</div></td><td>{{ mbadge(s.match) }}</td></tr>{% endfor %}</tbody></table>
+  {% elif not r.images %}<p class="muted">No public social media profiles found.</p>{% endif %}
+
+  <h3>2. Hits by category</h3>
+  <div class="counts">{% for c in r.categories %}<span>{{ c.label }}: <b>{{ c.hits|length }}</b></span>{% endfor %}</div>
+  {% for c in r.categories %}{% if c.hits %}
+  <details {{ 'open' if c.key != 'other' }}><summary>{{ c.label }} <span class="cat-count">({{ c.hits|length }})</span></summary>
+  <table><thead><tr><th style="width:190px">Customer vs article photo</th><th>Headline and details</th><th style="width:110px">Date</th><th style="width:150px">Source</th><th style="width:150px">Name match</th><th style="width:60px">Risk</th></tr></thead><tbody>
+  {% for h in c.hits %}<tr><td><div class="cmp"><div class="cphoto" data-p="{{ pi }}">{{ (r.person.given[:1] ~ r.person.family[:1])|upper }}</div>{% if h.image %}<a href="{{ h.url }}" target="_blank" rel="noopener noreferrer"><img class="aimg" src="{{ h.image }}" alt="Photo from article" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.outerHTML='<div class=&quot;nophoto&quot;>No photo</div>'"></a>{% else %}<div class="nophoto">No photo in article</div>{% endif %}</div></td><td><a class="hit-title" href="{{ h.url }}" target="_blank" rel="noopener noreferrer">{{ h.title or h.url }}</a>
+    {% if h.snippet %}<div class="snip">{{ h.snippet[:400] }}</div>{% endif %}
+    <div>{% for k in h.keywords %}<span class="kw">{{ k }}</span>{% endfor %}</div>
+    {% if h.all_categories|length > 1 %}<div class="muted">Also: {{ h.all_categories|join(', ') }}</div>{% endif %}</td>
+    <td>{{ h.date or '—' }}</td><td>{{ h.source }}<div class="muted">{{ h.found_by }}</div></td><td>{{ mbadge(h.match) }}<div class="muted">{{ h.match_score }}%{% if h.matched_name %} · {{ h.matched_name }}{% endif %}</div></td><td>{{ h.risk_score }}</td></tr>{% endfor %}
+  </tbody></table></details>{% endif %}{% endfor %}
+  {% if r.categories|map(attribute='hits')|map('length')|sum == 0 %}<p class="muted">No news, court, prosecution or sanction mentions found for this period.</p>{% endif %}
+  {% if r.errors %}<div class="err"><b>Some sources did not answer</b>, so results may be incomplete. Try again later.<br>{% for e in r.errors %}{{ e.source }}: {{ e.error }}<br>{% endfor %}</div>{% endif %}
+</div>
+{% endfor %}
+<p class="muted">Results are leads for analyst review, not confirmed matches. Always open the source and confirm identity (date of birth, nationality, photo, occupation) before deciding.</p>
+<script>
+document.querySelectorAll('input.upl').forEach(inp=>inp.addEventListener('change',()=>{
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  const url=URL.createObjectURL(f);
+  document.querySelectorAll('.cphoto[data-p="'+inp.dataset.p+'"]').forEach(el=>{el.textContent='';const im=document.createElement('img');im.src=url;im.alt='Customer photo';el.appendChild(im);});
+  inp.parentNode.firstChild.textContent='Change customer photo ';
+}));
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+flask>=3.0
+requests>=2.31
+feedparser>=6.0
+rapidfuzz>=3.6
+openpyxl>=3.1
+ddgs>=9.0
+gunicorn>=22.0; sys_platform != "win32"
